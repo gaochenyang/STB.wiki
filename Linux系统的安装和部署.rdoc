@@ -1,0 +1,320 @@
+Linux系统的安装和部署及注意事项
+
+1.1 系统安装的组件及版本
+1.JDK的版本 :1.6.0_28
+2.Tomcat的版本是:7.0.40
+3.Nginx版本是:1.4.1 切记不要装高于此版本的
+4.Terracotta版本：3.7.5版本的
+5.Zlib版本：1.2.3
+6.Pcre版本：8.31
+1.2 主要的目录划分
+1.主要目录分为  /opt是根目录
+2.工作的目录是安装 ：/opt/local  JDK，Tomcat，Terracotta和Nginx
+3.解压的一些文件放在：/opt/tools 
+
+1.3应用端口划分
+1.Nginx       Service Port:80
+2.Tomcat-isa-0   Service Port:8080  Shutdown Port:8010  https Port: 8020   AJP:8009
+3.Tomcat-isa-1  Service Port:8081  Shutdown Port:8011   https Port: 8021   AJP: 8010
+4.Terracotta    Service Port:9510  监听端口:9520
+
+1.4 应用启动顺序
+1.启动顺序无顺序的不影响进程。
+
+1.5建立目录
+1、mkdir /opt/local		# 组件安装路径
+2、mkdir /opt/app			# 应用项目目录
+2、mkdir /opt/tools     # 一些解压包    
+3、mkdir /opt/app/logs	# 应用日志路径
+
+1.6.1 JDK的安装
+1、rz  jdk-6u45-linux-x64.bin	 			# 下载JDK
+2、chmod +x jdk-6u45-linux-x64.bin		# 修改权限
+3、./jdk-6u45-linux-x64.bin
+4、vi /etc/environment                 #配置环境变量
+添加/修改内容：
+export JAVA_HOME=/opt/local/jdk1.6.0_45
+export JRE_HOME=/opt/local/jdk1.6.0_45/jre
+export CLASSPATH=$CLASSPATH:$JAVA_HOME/lib:$JAVA_HOME/jre/lib
+     注：按insert键进入编辑状态，编完后按esc键退出编辑状态，
+        按 : wq!保存，在按enter结束状态保存成功     
+ 
+ 5、修改默认的java、javac等命令对应的文件
+update-alternatives --install /opt/bin/java java /opt/local/jdk1.6.0_45/bin/java 300
+update-alternatives --install /opt/bin/javac javac /opt/local/jdk1.6.0_45/bin/javac 300
+
+6、查看修改是否成功：
+ update-alternatives --config java 
+update-alternatives --config javac
+
+   7、输入：java -version可以查看当前JDK的使用版本
+   
+
+1.6.2 Tomcat的安装和配置
+1、cd /opt/local
+2、rz apache-tomcat-7.0.40.tar.gz
+3、tar xzvf apache-tomcat-7.0.40.tar.gz
+4、cp -r apache-tomcat-7.0.40 /opt/local/tomcat-isa-0  # 第一个tomcat
+5、cp -r apache-tomcat-7.0.40 /opt/local/tomcat-isa-1  # 第二个tomcat
+
+
+6、安装ARP
+7、安装ARP
+上传文件apr-1.4.6.tar.gz、apr-util-1.4.1.tar.gz到local下。
+执行解压tar zxvf 文件名
+安装apr
+# cd apr-1.4.6
+# ./configure --prefix=/usr/local/apr
+# make
+# make install
+安装apr-util
+# cd apr-util-1.4.1
+# ./configure --prefix=/opt/local/apr-util --with-apr=/opt/local/apr
+# make
+# make install
+到tomcat/bin目录下安装tomcat-native.tar.gz
+# cd tomcat-isa-0
+# tar zxvf tomcat-native.tar.gz
+# cd tomcat-native-1.1.24-src/jni/native
+# ./configure --with-apr=/opt/local/apr
+# make && make install
+修改tomcat参数
+# cd tomcat-isa-0/bin
+# vi catalina.sh    #进入到编辑状态
+在语句echo "Using CATALINA_BASE:   $CATALINA_BASE"的上一行
+加入启动参数： CATALINA_OPTS="$CATALINA_OPTS -Djava.library.path=/opt/local/apr/lib"
+   修改环境变量
+# vi /etc/environment
+加入export LD_LIBARY-PATH=/opt/local/apr:/opt/local/apr/lib 
+加在空白处
+8、修改tomcat下面bin里面的配置文件server.xml的一些端口
+详情见上面的端口
+
+9、监控的配置（切记端口号不能重复否则会出错）
+JAVA_OPTS="-Xms1024m -Xmx1024m -XX:MaxPermSize=128m
+-XX:PermSize=128m -XX:+UseBiasedLocking
+-Djava.rmi.server.hostname=192.168.0.31
+-Dcom.sun.management.jmxremote.port=9910     ---监听的端口号
+-Dcom.sun.management.jmxremote.ssl=false
+-Dcom.sun.management.jmxremote.authenticate=false"
+
+10、Tomcat启动和关闭的文件
+    Tomcat启动：./tomcat-isa-0/bin/startup.sh
+    Tomcat关闭：./tomcat-isa-0/bin/shutdown.sh	
+
+* 1. 
+1.6.3 Nginx的安装
+1.建立一个用户：useradd -g www 
+1、cd /opt/local
+2、rz zlib-1.2.3.tar.gz；
+3、安装zlib，支撑nginx compress：
+tar -xvzf zlib-1.2.3.tar.gz
+cd zlib-1.2.3
+./configure
+make
+make install
+cd /opt/local
+rm zlib-1.2.3.tar.gz
+4、安装pcre，支撑nginx compress如果下载的nginx的rewirte规则
+sudo su
+cd /opt/local
+rz pcre-8.31.tar.gz
+tar xzvf pcre-8.31.tar.gz                   # 解压pcre
+ cd pcre-8.31;
+ ./configure --prefix=/opt/local/pcre-8.31 --enable-utf8 --enable-unicode-properties 
+sudo make && make install
+cd /opt/local
+rm pcre-8.31.tar.gz
+5、安装nginx前的准备（nginx安装路径不能为编译路径）
+         cd /opt/local
+rz nginx-1.4.1.tar.gz
+tar zxvf nginx-1.4.1.tar.gz
+mkdir /opt/local/nginx
+mkdir /opt/local/nginx/var
+mkdir /opt/local/nginx/logs
+chown -R www.www /opt/local/nginx/var /opt/local/nginx/logs 
+6、安装nginx_upstream_jvm_route
+cd /opt/local
+rz nginx_upstream_jvm_route.zip
+unzip nginx_upstream_jvm_route.zip
+cd /opt/local/nginx-1.4.1
+patch -p1 < /opt/local/nginx_upstream_jvm_route/ajp.patch
+会有提示语句。。。。success
+
+7、解压后编译运行下面的命令
+cd /opt/local/nginx-1.2.5
+./configure --user=www --group=www --prefix=/opt/local/nginx --with-http_stub_status_module --with-zlib=/opt/local/zlib-1.2.3 --with-pcre=/opt/local/pcre-8.31 --sbin-path=/opt/local/nginx/sbin/nginx --conf-path=/opt/local/nginx/conf/nginx.conf --error-log-path=/opt/local/nginx/logs/error.log --http-log-path=/opt/local/nginx/logs/access.log --pid-path=/opt/local/nginx/var/nginx.pid --lock-path=/opt/local/nginx/var/nginx.lock --add-module=/opt/local/nginx_upstream_jvm_route
+
+8.make
+9.make install
+
+8、修改配置文件：
+修改/opt/local/nginx/conf/nginx.conf：（将下表保存为nginx.conf即可）
+未去除torracotta时的nginx.conf配置
+#body;
+worker_processes  4;
+#error_log  logs/error.log;
+#error_log  logs/error.log  notice;
+error_log  logs/error.log  error;
+
+pid        logs/nginx.pid;
+
+events {
+  use epoll; 
+    worker_connections  10240;
+}
+
+http {
+    include       mime.types;
+    default_type  application/octet-stream;
+    include  proxy.conf; 
+    include  gzip.conf; 
+
+    large_client_header_buffers 4 32k;
+
+    sendfile        on;
+    #tcp_nopush     on;
+
+    keepalive_timeout  65;
+    #limit_zone   one  $binary_remote_addr  10m;
+
+    upstream tomcats { 
+        server 192.168.0.53:8081;
+        server 192.168.0.55:8080;
+        server 192.168.0.55:8081;
+        #keepalive 10;
+        #server 192.168.0.52:8080;
+        #server 192.168.0.53:8082 backup;
+    }
+
+    server {
+        listen       80;
+
+        location / {
+            ajp_pass tomcats;
+            ajp_keep_conn on;
+        }
+        location ~ \.(htm|html|gif|jpg|jpeg|png|ico|rar|css|js|zip|txt|flv|swf|doc|ppt|xls|pdf)$ {
+            root /opt/app/etframework;
+            access_log off;
+            expires 24h;
+        }
+
+        location ~ ^/(WEB-INF)/ {   
+            deny all;   
+        } 
+    
+        error_page   500 502 503 504  /50x.html;
+        location = /50x.html {
+            root   html;
+        }
+ 
+    }
+}
+
+9、去除terracotta后的nginx.conf
+
+
+
+在/…/nginx/conf下新建文件：proxy.conf
+proxy_redirect          off;   
+
+
+10、配置proxy.conf文件，项目里面没有可以手动配置一个
+proxy_set_header        Host $host;   
+proxy_set_header        X-Real-IP $remote_addr;   
+proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;   
+client_max_body_size    10m;   
+client_body_buffer_size  128k;   
+proxy_connect_timeout   300;   
+proxy_send_timeout      300;   
+proxy_read_timeout      300;   
+proxy_buffer_size       4k;   
+proxy_buffers           4 32k;   
+proxy_busy_buffers_size 64k;   
+proxy_temp_file_write_size 64k;  
+
+
+
+11、如果使用了gzip在/…/nginx/conf下新建文件：gzip.conf
+gzip              on;   
+gzip_min_length      1000;   
+gzip_types         text/plain text/css application/x-javascript;
+安装完毕后可以用命令./nginx -t在sbin文件夹下执行是否安装成功，失败的话会提示faild
+
+1.6.4 Terracotta安装
+1、cd /opt/local
+2、rz terracotta-3.7.5.tar.gz
+3、tar xzvf terracotta-3.7.5 .tar.gz
+4、在根目录增加配置文件：tc-config.xml (也就是 terracotta-3.7.5文件夹下,手动配置一个然后下载下来)
+<?xml version="1.0" encoding="UTF-8"?>
+<con:tc-config xmlns:con="http://www.terracotta.org/config">
+	 <servers>
+    <server host="192.168.0.53" name="sys53">
+      <dso-port bind="192.168.0.53">9510</dso-port>
+      <jmx-port bind="192.168.0.53">9520</jmx-port>
+      <data>terracotta/server-data</data>
+      <logs>terracotta/server-logs</logs>
+      <statistics>terracotta/cluster-statistics</statistics>
+      <dso>
+		      <persistence>
+		         <mode>permanent-store</mode>
+		      </persistence>
+		   </dso>
+    </server>
+    <server host="192.168.0.80" name="localhost">
+      <dso-port bind="192.168.0.80">9510</dso-port>
+      <jmx-port bind="192.168.0.80">9520</jmx-port>
+      <data>terracotta/server-data</data>
+      <logs>terracotta/server-logs</logs>
+      <statistics>terracotta/cluster-statistics</statistics>
+      <dso>
+		      <persistence>
+		         <mode>permanent-store</mode>
+		      </persistence>
+		   </dso>
+    </server>
+    <ha>
+      <mode>networked-active-passive</mode>
+      <networked-active-passive>
+         <election-time>5</election-time>
+      </networked-active-passive>
+   </ha>
+  </servers>
+  
+  <clients>
+    <logs>terracotta/client-logs</logs>
+  </clients>
+</con:tc-config>
+
+5、在start-tc-server.sh中配置内存大小，确保为512mb。如：${JAVA_COMMAND} -Xms512m Xmx512m。
+6、启动Terracotta：bin/start-tc-server.sh -f tc-config.xml（使用这种方法时，不能关闭终端）
+7、后台启动 nohup ./start-tc-server.sh -f ../tc-config.xml &
+
+
+1.7 常用的一些命令
+ps -aux |grep isa 			#查看当前项目下的tomcat进程(常用的命令)
+ps -ef|grep java	#查看java进程（用于检查tomcat是否在运行）
+kill pid 			#杀死进程
+sudo su   		#切换到root用户
+chmod 			#修改权限
+rz 				#上传
+sz 				#下载  （例子:sz filename）
+cp				#复制   （例子:cp tomcat-i-0 /opt/local/tomcat-1） 
+df				#查看磁盘空间
+mv				#移动或重命名
+clear				#清空控制台
+mkdir			#新建文件夹 (mkdir /opt/local)
+rm -rf filename  		#删某一个除文件
+vi filename 		#文本编辑状态按insert键，Esc、shift+:、q!不保存退出、:wq!保存退出
+>error.log 		#清空log日志
+     cd           文件夹
+     cat          文件    
+
+
+1.8 注意的问题
+
+
+
+
+
