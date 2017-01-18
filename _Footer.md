@@ -6,5 +6,7 @@ http://eteng-wiki.github.io/SIN-WIKI/
 https://github.com/weui/weui/wiki
 #易腾知识库
 https://github.com/ETENG-WIKI
+#wechat小程序
+https://github.com/opendigg/awesome-github-wechat-weapp
 
 
