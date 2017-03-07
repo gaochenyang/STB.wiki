@@ -8,5 +8,7 @@ https://github.com/weui/weui/wiki
 https://github.com/ETENG-WIKI
 #wechat小程序
 https://github.com/opendigg/awesome-github-wechat-weapp
+#后台管理系统
+https://github.com/lin-xin/manage-system
 
 
