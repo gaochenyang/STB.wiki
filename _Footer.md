@@ -13,5 +13,7 @@ https://github.com/lin-xin/manage-system
 https://github.com/larryqin/larrycms
 #webpack入门教程
 https://vikingmute.gitbooks.io/webpack-for-fools/content/
+#webpack安装运行中出现的错误解决办法
+http://www.cnblogs.com/xuehaoyue/p/6410095.html
 
 
