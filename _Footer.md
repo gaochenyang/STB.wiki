@@ -19,4 +19,6 @@ http://www.cnblogs.com/xuehaoyue/p/6410095.html
 https://github.com/getweapp
 #移动端组件库
 http://m.sui.taobao.org/components/
+#手机端自适应
+https://github.com/amfe/lib-flexible
 
