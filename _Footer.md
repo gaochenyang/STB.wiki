@@ -23,3 +23,5 @@ http://m.sui.taobao.org/components/
 https://github.com/amfe/lib-flexible
 #weui开源
 https://github.com/logoove/weui
+#矢量图标库
+http://www.iconfont.cn/
