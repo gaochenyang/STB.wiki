@@ -29,3 +29,5 @@ http://www.iconfont.cn/
 http://www.my97.net/index.asp
 ##资源库
 http://yuankuwang.com/
+#ES6
+http://es6.ruanyifeng.com/#docs/let
