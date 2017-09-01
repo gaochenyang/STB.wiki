@@ -1,6 +1,6 @@
 * 1. # Linux service
 https://gaojianhua.gitbooks.io/linux-server/content/
-#gradle配置
+# * # #gradle配置
 http://eteng-wiki.github.io/SIN-WIKI/
 #WeUI源码
 https://github.com/weui/weui/wiki
@@ -35,3 +35,5 @@ http://es6.ruanyifeng.com/#docs/let
 https://www.vue-js.com/getstart
 #移动端 可伸缩方案
 https://github.com/amfe/lib-flexible
+#vue 资源文档
+https://vuejs.com.cn/#/use/resource
