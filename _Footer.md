@@ -33,3 +33,5 @@ http://yuankuwang.com/
 http://es6.ruanyifeng.com/#docs/let
 #vue 社区
 https://www.vue-js.com/getstart
+#移动端 可伸缩方案
+https://github.com/amfe/lib-flexible
