@@ -37,3 +37,5 @@ https://www.vue-js.com/getstart
 https://github.com/amfe/lib-flexible
 #vue 资源文档
 https://vuejs.com.cn/#/use/resource
+#flexible
+http://www.w3cplus.com/mobile/lib-flexible-for-html5-layout.html
